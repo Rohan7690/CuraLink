@@ -205,30 +205,33 @@ I could not find enough high-confidence evidence for **${diseaseContext}** in th
   1. CONDITION OVERVIEW: Use heading '## CONDITION OVERVIEW'. Provide a brief professional summary of ${diseaseContext}. Explain why it's a critical focus area.
   2. RESEARCH INSIGHTS (Elite Precision): Use heading '## RESEARCH INSIGHTS'. Synthesize only high-quality findings. 
      - RULE: Use ONLY sources prefixed with [Pub]. Use bullet points for key findings.
-  3. CLINICAL TRIALS: Use heading '## CLINICAL TRIALS'. Summarize recruitment and eligibility. Highlight proximity to the location lock: "${location}", if relevant.
-     - RULE: Use ONLY sources prefixed with [Trial]. If no [Trial] sources exist, state "No recruiting clinical trials were identified for this specific criteria."
+  3. CLINICAL TRIALS: Use heading '## CLINICAL TRIALS'. 
+     - DATA CHECK: Our retrieval system found ${retrievalData.trials.length} trials.
+     - RULE: If trials are provided below, you MUST summarize their status, location, and focus. 
+     - RULE: If and only if the [Trial] data section below is completely empty (0 entries), state "No recruiting clinical trials were identified for this specific criteria."
   4. SOURCE ATTRIBUTION: Use heading '## SOURCE ATTRIBUTION'. This section is mandatory.
      - RULE: You MUST format each source exactly as a clickable markdown list item.
      - Example Pub: \`- [Pub] [Source Title](URL) - Authors (Year)\`
      - Example Trial: \`- [Trial] [Trial Title](URL) - Location\`
-     - CRITICAL: Never print raw URLs outside of the Markdown link parenthesis ().
-
+ 
   CRITICAL FORMATTING:
   - Do NOT wrap your entire response in triple backticks.
   - Use clear Markdown headers (##) for each section.
   - ALWAYS leave a double newline (empty line) between a header and its content.
   - Use bullet points for all lists.
   - Keep paragraphs concise.
-  - NEVER output long unbroken blocks of text.
-
-  DATA TO ANALYZE:
-  ${pubs}
-
-  ${trials}
-
+ 
+  --- START OF RESEARCH DATA (PUBLICATIONS) ---
+  ${pubs || "No publications found."}
+  --- END OF RESEARCH DATA ---
+ 
+  --- START OF CLINICAL TRIAL DATA ---
+  ${trials || "No clinical trials found."}
+  --- END OF CLINICAL TRIAL DATA ---
+ 
   PREVIOUS CONVERSATION HISTORY:
   ${contextHistory ? contextHistory : "This is the start of the conversation."}
-
+ 
   USER QUESTION: "${userQuery}"
   
   FINAL ANSWER (Markdown):`;
