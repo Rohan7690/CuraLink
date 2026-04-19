@@ -20,7 +20,7 @@ mongoose.connect(MONGODB_URI, {
   serverSelectionTimeoutMS: 2000, 
 })
   .then(() => console.log('✅ Connected to MongoDB'))
-  .catch(err => {
+  .catch((err: any) => {
     console.warn('⚠️ MongoDB Connection Failed. App is running in SESSIONLESS mode.');
   });
 

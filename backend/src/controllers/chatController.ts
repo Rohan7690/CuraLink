@@ -13,7 +13,8 @@ import { executeDeepRetrieval } from '../services/retrievalService';
 import { rankAndFilterResults } from '../services/rankingService';
 import { getBrain, updateBrain } from '../services/brainService';
 import { marked } from 'marked';
-const HTMLToDOCX = require('html-to-docx');
+// @ts-ignore
+import HTMLToDOCX from 'html-to-docx';
 
 type ChatPhase = 'queued' | 'expanding' | 'retrieving' | 'ranking' | 'synthesizing' | 'validating' | 'completed' | 'failed';
 
@@ -652,7 +653,7 @@ export const getSessions = async (req: Request, res: Response): Promise<void> =>
       .select('sessionId title messages updatedAt')
       .sort({ updatedAt: -1 });
 
-    const formattedSessions = sessions.map(s => ({
+    const formattedSessions = sessions.map((s: any) => ({
       sessionId: s.sessionId,
       title: s.title || s.messages[0]?.content?.substring(0, 50) || 'New Research Chat',
       updatedAt: s.updatedAt
