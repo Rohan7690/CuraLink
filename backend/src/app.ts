@@ -13,20 +13,23 @@ app.use(express.json());
 
 // Routes
 app.use('/api/chat', chatRoutes);
-
-// Connect to MongoDB
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/curalink';
-mongoose.connect(MONGODB_URI, {
-  serverSelectionTimeoutMS: 2000,
-  bufferCommands: false,
-})
-  .then(() => console.log('✅ Connected to MongoDB'))
-  .catch((err: any) => {
-    console.error('❌ MongoDB Connection Error:', err.message);
-    console.warn('⚠️ MongoDB Connection Failed. App is running in SESSIONLESS mode.');
-  });
-
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+// Connect to MongoDB
+const startServer = async () => {
+  try {
+    await mongoose.connect(process.env.MONGODB_URI!, {
+      serverSelectionTimeoutMS: 10000,
+    });
+
+    console.log("✅ Connected to MongoDB");
+
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+
+  } catch (err: any) {
+    console.error("❌ MongoDB Connection Error:", err.message);
+  }
+};
+
+startServer();
