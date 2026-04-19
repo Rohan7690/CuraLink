@@ -100,6 +100,9 @@ const registerCompletedRequest = async (params: {
   rankedTrials: number;
   publications: any[];
 }) => {
+  const isDbConnected = mongoose.connection.readyState === 1;
+  if (!isDbConnected) return;
+
   try {
     const session = await ChatSession.findOne({ sessionId: params.sessionId });
     if (!session) return;
@@ -183,6 +186,9 @@ const getAnalyticsSnapshot = async (sessionId?: string): Promise<ChatAnalyticsSn
   };
 
   if (!sessionId) return emptyState;
+
+  const isDbConnected = mongoose.connection.readyState === 1;
+  if (!isDbConnected) return emptyState;
 
   try {
     const session = await ChatSession.findOne({ sessionId });
@@ -644,7 +650,8 @@ export const getSessions = async (req: Request, res: Response): Promise<void> =>
     const isDbConnected = mongoose.connection.readyState === 1;
 
     if (!isDbConnected) {
-      res.status(503).json({ error: 'Database not connected' });
+      console.warn('[Chat] getSessions: DB not connected, returning empty list');
+      res.json([]);
       return;
     }
 
@@ -711,7 +718,12 @@ export const getSessionHistory = async (req: Request, res: Response): Promise<vo
     const isDbConnected = mongoose.connection.readyState === 1;
 
     if (!isDbConnected) {
-      res.status(503).json({ error: 'Database not connected' });
+      console.warn('[Chat] getSessionHistory: DB not connected, returning empty history');
+      res.json({
+        messages: [],
+        brain: {},
+        savedSources: { publications: [], trials: [] }
+      });
       return;
     }
 
@@ -735,6 +747,12 @@ export const toggleSavedSource = async (req: Request, res: Response): Promise<vo
   try {
     const { userId, sessionId } = req.params;
     const { type, sourceItem, action } = req.body; // type: 'publications' | 'trials', action: 'add' | 'remove'
+    const isDbConnected = mongoose.connection.readyState === 1;
+
+    if (!isDbConnected) {
+      res.status(503).json({ error: 'Database not connected. Cannot toggle sources in sessionless mode.' });
+      return;
+    }
 
     const session = await ChatSession.findOne({ userId, sessionId });
     if (!session) {

@@ -17,10 +17,12 @@ app.use('/api/chat', chatRoutes);
 // Connect to MongoDB
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/curalink';
 mongoose.connect(MONGODB_URI, {
-  serverSelectionTimeoutMS: 2000, 
+  serverSelectionTimeoutMS: 2000,
+  bufferCommands: false,
 })
   .then(() => console.log('✅ Connected to MongoDB'))
   .catch((err: any) => {
+    console.error('❌ MongoDB Connection Error:', err.message);
     console.warn('⚠️ MongoDB Connection Failed. App is running in SESSIONLESS mode.');
   });
 
