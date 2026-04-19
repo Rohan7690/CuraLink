@@ -12,7 +12,6 @@ import {
 import { executeDeepRetrieval } from '../services/retrievalService';
 import { rankAndFilterResults } from '../services/rankingService';
 import { getBrain, updateBrain } from '../services/brainService';
-import { marked } from 'marked';
 // @ts-ignore
 import HTMLToDOCX from 'html-to-docx';
 
